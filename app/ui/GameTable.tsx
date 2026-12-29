@@ -5,14 +5,18 @@ import { getOpeningFromECO, headerMap, tabulateGames } from '../lib/dataProcessi
 import React from 'react';
 
 
-interface Game {
-    id: string;
-    tags: string[];
-    opening?: string;
+interface GameHeader {
+    name: string;
+    value: string;
+}
+
+interface ParsedGame {
+    id: number;
+    headers: GameHeader[];
 }
 
 interface GameTableProps {
-    gameList: Game[];
+    gameList: ParsedGame[];
 }
 
 export default function GameTable({ gameList }: GameTableProps) {

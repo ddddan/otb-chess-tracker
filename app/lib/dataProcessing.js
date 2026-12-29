@@ -4,21 +4,21 @@ import ecoData from './eco.json';
 // This will be loaded the first time 
 var ecoLookup = {};
 
-export async function importPGN(file, userName) {
+export async function importPGN(file) {
 
     const reader = new FileReader();
 
     return new Promise((resolve) => {
         reader.onload = (e) => {
             const pgnData = e.target.result.toString();
-            const games = parseGames(pgnData, userName);
+            const games = parseGames(pgnData);
             resolve(games);
         }
         reader.readAsText(file);            
     });    
 }
 
-function parseGames(pgnData, userName) {
+function parseGames(pgnData) {
     let games = parse(pgnData);
     // Append IDs
     let invalidGames = [];
@@ -36,7 +36,6 @@ function parseGames(pgnData, userName) {
             continue; 
         }
 
-        games[i].result = getGameResult(games[i], userName);
     }
     games = games.filter(game => !invalidGames.includes(game.id));
     return games;
@@ -62,7 +61,6 @@ export function tabulateGames(headers, gameList) {
         let tabGame = {
             id: gameList[i].id, 
             tags: [],
-            result: gameList[i].result,
             opening: '',
         };
         // Add the data from the tags
@@ -157,6 +155,7 @@ function getRatingDifferentialBand(ratingDifferential) {
     }
 }
 
+/** @returns {Record<string, { wins: number, draws: number, losses: number }>} */
 export function getWinLossByQuarter(games, userName) {
     const winLossByQuarter = {};
 
@@ -183,6 +182,7 @@ export function getWinLossByQuarter(games, userName) {
     return winLossByQuarter;
 }
 
+/** @returns {Record<string, Record<string, { wins: number, draws: number, losses: number }>>} */
 export function getWinLossByQuarterRD(games, userName) {
     const winLossByQuarter = {};
 
@@ -219,6 +219,7 @@ export function getWinLossByQuarterRD(games, userName) {
     return winLossByQuarter;
 }
 
+/** @returns {Record<string, { wins: number, draws: number, losses: number }>} */
 export function getWinLossByColour(games, userName) {
     const winLossByColour = {};
 
@@ -244,6 +245,7 @@ export function getWinLossByColour(games, userName) {
     return winLossByColour;
 }
 
+/** @returns {Record<string, Record<string, { wins: number, draws: number, losses: number }>>} */
 export function getWinLossByColourECO(games, userName) {
     const winLossByColourECO = { White: {}, Black: {} };
 
