@@ -4,7 +4,7 @@ import ecoData from './eco.json';
 // This will be loaded the first time 
 var ecoLookup = {};
 
-export async function importPGN(filePath, userName) {
+export async function importPGN(file, userName) {
 
     const reader = new FileReader();
 
@@ -14,17 +14,31 @@ export async function importPGN(filePath, userName) {
             const games = parseGames(pgnData, userName);
             resolve(games);
         }
-        reader.readAsText(filePath);            
+        reader.readAsText(file);            
     });    
 }
 
 function parseGames(pgnData, userName) {
     let games = parse(pgnData);
     // Append IDs
+    let invalidGames = [];
     for(let i = 0; i < games.length; i++) {
         games[i].id = i;
+        if (!games[i].headers || games[i].headers.length === 0) {
+            games[i].headers = [];
+            console.warn(`Game ${i} has no headers, skipping...`);
+            invalidGames.push(i);
+            continue; 
+        } 
+        if (!games[i].moves || games[i].moves.length === 0) {
+            console.warn(`Game ${i} has no moves, skipping...`);
+            invalidGames.push(i);
+            continue; 
+        }
+
         games[i].result = getGameResult(games[i], userName);
     }
+    games = games.filter(game => !invalidGames.includes(game.id));
     return games;
  }
 
@@ -61,8 +75,8 @@ export function tabulateGames(headers, gameList) {
             }            
         }
         // Add the opening name
-        const ecoHeader = gameList[i].headers.find(field => field.name === 'ECO');        
-        tabGame.opening = getOpeningFromECO(ecoHeader.value);
+        const ecoHeader = gameList[i].headers.find(field => field.name === 'ECO');
+        tabGame.opening = ecoHeader ? getOpeningFromECO(ecoHeader.value) : '{Unknown}';
         // Push to the array
         tabGames.push(tabGame);
     }
@@ -112,9 +126,9 @@ function getRatingDifferential(game, userName) {
 
 
     const whiteEloHeader = game.headers.find(header => header.name === 'WhiteElo');
-    const whiteElo = whiteEloHeader.value == 'UNR' ? 1200 : parseInt(whiteEloHeader.value); // Default unrated to 1200
+    const whiteElo = (!whiteEloHeader || whiteEloHeader.value == 'UNR') ? 1200 : parseInt(whiteEloHeader.value); // Default unrated or missing to 1200
     const blackEloHeader = game.headers.find(header => header.name === 'BlackElo');
-    const blackElo = blackEloHeader.value == 'UNR' ? 1200 : parseInt(blackEloHeader.value); // Default unrated to 1200
+    const blackElo = (!blackEloHeader || blackEloHeader.value == 'UNR') ? 1200 : parseInt(blackEloHeader.value); // Default unrated or missing to 1200
 
     if (isUserWhite) {
         return blackElo - whiteElo;
