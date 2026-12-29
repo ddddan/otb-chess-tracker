@@ -22,7 +22,14 @@
           "pattern": "- Local:.+(https?://.+)",
           "uriFormat": "%s",
           "action": "debugWithChrome"
-        }
+        }      
+      },
+      {
+        "name": "Next.js: production",
+        "type": "node-terminal",
+        "request": "launch",
+        "command": "npm run start",
+        "preLaunchTask": "npm: build"
       }
     ]
   }

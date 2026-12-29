@@ -24,7 +24,7 @@ export default function Home() {
   const [winLossByColourECO, setWinLossByColourECO] = useState({});
   const [winLossByQuarterRD, setWinLossByQuarterRD] = useState({});
 
-  const handleSelectFile = async (file: string) => {
+  const handleSelectFile = async (file: File) => {
     const initialGameList = await importPGN(file, userName);
     setGameList(initialGameList); 
     

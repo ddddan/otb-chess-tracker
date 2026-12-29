@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { parse }  from 'pgn-parser';
 
-export default function InputFileSelect({ onSelectFile }) {    
+export default function InputFileSelect({ onSelectFile }: { onSelectFile: (file: File) => void }) {    
     const [errorMessage, setErrorMessage] = useState('');
 
-    const handlefileChange = (e) => {        
-        const file = e.target.files[0];
+    const handlefileChange = (e : React.ChangeEvent<HTMLInputElement>) => {        
+        const file = e.target.files?.[0];
         if (file && file.name.endsWith(".pgn")) {
             setErrorMessage('');
             onSelectFile(file);
