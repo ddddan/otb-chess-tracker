@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import Image from "next/image";
 import InputFileSelect from "@/app/ui/InputFileSelect";
 import GameTable from "@/app/ui/GameTable";
-import { importPGN, getGamesForPlayer, getWinLossByQuarter, getWinLossByColour, getWinLossByColourECO, getWinLossByQuarterRD } from "@/app/lib/dataProcessing";
+import { importPGN, filterGamesByDateRange, getGamesForPlayer, getValidGameDates, getWinLossByQuarter, getWinLossByColour, getWinLossByColourECO, getWinLossByQuarterRD } from "@/app/lib/dataProcessing";
 import WinLossByQuarterChart from './ui/WinLossByQuarterChart';
 import WinLossByColourChart from './ui/WinLossByColourChart';
 import WinLossByColourECOChart from './ui/WinLossByColourECOChart';
@@ -39,6 +39,8 @@ export default function Home() {
   const [hasLoadedFile, setHasLoadedFile] = useState(false);
   const [gameList, setGameList] = useState<ParsedGame[]>([]);
   const [playerName, setPlayerName] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
   const playerNames = useMemo(() => {
     const names = new Set<string>();
     gameList.forEach(game => {
@@ -50,34 +52,56 @@ export default function Home() {
     });
     return Array.from(names).sort((a, b) => a.localeCompare(b));
   }, [gameList]);
+  const availableDates = useMemo(() => getValidGameDates(gameList), [gameList]);
+  const dateRangeError = availableDates.length === 0
+    ? ''
+    : !availableDates.includes(startDate) || !availableDates.includes(endDate)
+      ? 'Choose both dates from this PGN file.'
+      : startDate > endDate
+        ? 'Start date must be on or before end date.'
+        : '';
   const playerGames = useMemo(
     () => getGamesForPlayer(gameList, playerName),
     [gameList, playerName]
   );
-  const visibleGames = playerName ? playerGames : gameList;
+  const dateFilteredGames = useMemo(() => {
+    const gamesToFilter = playerName ? playerGames : gameList;
+    if (availableDates.length === 0) {
+      return gamesToFilter;
+    }
+    if (dateRangeError) {
+      return [];
+    }
+    return filterGamesByDateRange(gamesToFilter, startDate, endDate);
+  }, [availableDates, dateRangeError, endDate, gameList, playerGames, playerName, startDate]);
   const winLossByQuarter = useMemo<ResultsByGroup>(
-    () => getWinLossByQuarter(playerGames, playerName),
-    [playerGames, playerName]
+    () => getWinLossByQuarter(dateFilteredGames, playerName),
+    [dateFilteredGames, playerName]
   );
   const winLossByColour = useMemo<ResultsByGroup>(
-    () => getWinLossByColour(playerGames, playerName),
-    [playerGames, playerName]
+    () => getWinLossByColour(dateFilteredGames, playerName),
+    [dateFilteredGames, playerName]
   );
   const winLossByColourECO = useMemo<ResultsByColourECO>(
-    () => getWinLossByColourECO(playerGames, playerName),
-    [playerGames, playerName]
+    () => getWinLossByColourECO(dateFilteredGames, playerName),
+    [dateFilteredGames, playerName]
   );
   const winLossByQuarterRD = useMemo(
-    () => getWinLossByQuarterRD(playerGames, playerName),
-    [playerGames, playerName]
+    () => getWinLossByQuarterRD(dateFilteredGames, playerName),
+    [dateFilteredGames, playerName]
   );
 
   const handleSelectFile = async (file: File) => {
     setHasLoadedFile(false);
     setGameList([]);
     setPlayerName('');
+    setStartDate('');
+    setEndDate('');
     const importedGames = await importPGN(file);
+    const dates = getValidGameDates(importedGames);
     setGameList(importedGames);
+    setStartDate(dates[0] ?? '');
+    setEndDate(dates[dates.length - 1] ?? '');
     setHasLoadedFile(true);
   }
 
@@ -113,8 +137,50 @@ export default function Home() {
         ) : (
           <p className="text-sm text-gray-600">No player names were found in the PGN headers.</p>
         )}
+        {availableDates.length > 0 ? (
+          <div className="mt-4">
+            <p className="mb-2 font-medium">Date range</p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="startDate" className="mb-1 block text-sm text-gray-700">Start date</label>
+                <select
+                  id="startDate"
+                  value={startDate}
+                  onChange={event => setStartDate(event.target.value)}
+                  aria-invalid={Boolean(dateRangeError)}
+                  aria-describedby={dateRangeError ? 'date-range-error' : 'date-range-hint'}
+                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                  {availableDates.map(date => <option key={date} value={date}>{date.replace(/-/g, '.')}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="endDate" className="mb-1 block text-sm text-gray-700">End date</label>
+                <select
+                  id="endDate"
+                  value={endDate}
+                  onChange={event => setEndDate(event.target.value)}
+                  aria-invalid={Boolean(dateRangeError)}
+                  aria-describedby={dateRangeError ? 'date-range-error' : 'date-range-hint'}
+                  className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+                >
+                  {availableDates.map(date => <option key={date} value={date}>{date.replace(/-/g, '.')}</option>)}
+                </select>
+              </div>
+            </div>
+            {dateRangeError ? (
+              <p id="date-range-error" role="alert" className="mt-2 text-sm text-red-600">{dateRangeError}</p>
+            ) : (
+              <p id="date-range-hint" className="mt-2 text-sm text-gray-600">
+                Only complete, valid dates from this PGN are available.
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="mt-4 text-sm text-gray-600">No complete, valid game dates were found; date filtering is unavailable.</p>
+        )}
       </div>
-      <GameTable gameList={visibleGames} />
+      <GameTable gameList={dateFilteredGames} />
       </>
     )}
     {hasLoadedFile && playerName &&

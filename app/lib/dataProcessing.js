@@ -81,6 +81,51 @@ export function tabulateGames(headers, gameList) {
     return tabGames;
 }
 
+function parseGameDate(game) {
+    const dateHeader = game.headers.find(header => header.name === 'Date');
+    const match = dateHeader?.value.match(/^(\d{4})([.-])(\d{2})\2(\d{2})$/);
+    if (!match) {
+        return null;
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[3]);
+    const day = Number(match[4]);
+    const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (year === 0 || month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) {
+        return null;
+    }
+
+    return {
+        year,
+        month,
+        isoDate: `${match[1]}-${match[3]}-${match[4]}`,
+    };
+}
+
+export function getValidGameDates(games) {
+    const dates = new Set();
+    games.forEach(game => {
+        const gameDate = parseGameDate(game);
+        if (gameDate) {
+            dates.add(gameDate.isoDate);
+        }
+    });
+    return Array.from(dates).sort();
+}
+
+export function filterGamesByDateRange(games, startDate, endDate) {
+    if (!startDate || !endDate || startDate > endDate) {
+        return [];
+    }
+
+    return games.filter(game => {
+        const gameDate = parseGameDate(game)?.isoDate;
+        return gameDate && gameDate >= startDate && gameDate <= endDate;
+    });
+}
+
 function getMinMaxDates(games) {
     let result = {
         minDate: new Date(),
@@ -170,9 +215,11 @@ export function getWinLossByQuarter(games, userName) {
     const winLossByQuarter = {};
 
     games.forEach(game => {
-        const gameDateHeader = game.headers.find(header => header.name === 'Date');
-        const gameDate = new Date(gameDateHeader.value);
-        const quarter = gameDate.getFullYear().toString() + "Q" + Math.floor((gameDate.getMonth() + 3) / 3).toString();
+        const gameDate = parseGameDate(game);
+        if (!gameDate) {
+            return;
+        }
+        const quarter = gameDate.year.toString() + "Q" + Math.ceil(gameDate.month / 3).toString();
 
         // Initialize entry for the quarter if it doesn't exist
         if (!winLossByQuarter[quarter]) {
@@ -197,9 +244,11 @@ export function getWinLossByQuarterRD(games, userName) {
     const winLossByQuarter = {};
 
     games.forEach(game => {
-        const gameDateHeader = game.headers.find(header => header.name === 'Date');
-        const gameDate = new Date(gameDateHeader.value);
-        const quarter = gameDate.getFullYear().toString() + "Q" + Math.floor((gameDate.getMonth() + 3) / 3).toString();
+        const gameDate = parseGameDate(game);
+        if (!gameDate) {
+            return;
+        }
+        const quarter = gameDate.year.toString() + "Q" + Math.ceil(gameDate.month / 3).toString();
         const ratingDifferential = getRatingDifferential(game, userName);
         const ratingDifferentialBand = getRatingDifferentialBand(ratingDifferential);   
 

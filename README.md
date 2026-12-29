@@ -6,12 +6,13 @@ A browser-based dashboard for reviewing over-the-board chess games from a PGN fi
 
 - Select a `.pgn` file from your device. The file is read and analyzed in the browser.
 - View the imported games in a collapsible table, including player names, ratings, date, result, and ECO code. After choosing a player, the table is filtered to games involving that player.
+- Bound the table and chart analysis with start and end date dropdowns populated from valid game dates in the loaded PGN. The full file range is selected by default, and start dates after end dates are rejected.
 - Explore win, draw, and loss counts by quarter and by the side you played.
 - Compare results by ECO opening separately for games played as White and Black. Hover over an ECO code to see its opening name.
 - See the charts in a responsive layout: two columns on desktop and one column on smaller screens.
 - View a selected filename in the file picker before or after analysis.
 
-After importing a PGN, choose a player from the dropdown populated with names in the file's `White` and `Black` headers. The charts update when you choose a different player. Game dates and results are used for the summaries; ECO charts include games that have an ECO header.
+After importing a PGN, choose a player from the dropdown populated with names in the file's `White` and `Black` headers. The charts update when you choose a different player or date range. Only complete, valid game dates can be selected; games without one are excluded when date filtering is available. ECO charts include games that have an ECO header.
 
 ## Run locally
 
