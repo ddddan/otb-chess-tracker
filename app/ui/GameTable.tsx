@@ -20,8 +20,7 @@ interface GameTableProps {
 }
 
 export default function GameTable({ gameList }: GameTableProps) {
-    const initialGames = tabulateGames(headerMap, gameList);
-    const [tabGames, setTabGames] = useState(initialGames); 
+    const tabGames = tabulateGames(headerMap, gameList);
     const [isExpanded, setIsExpanded] = useState(false);
 
     const initialColumns = headerMap;

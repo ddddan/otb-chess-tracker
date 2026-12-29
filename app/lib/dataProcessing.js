@@ -100,9 +100,19 @@ function getMinMaxDates(games) {
     return result;
 }
 
+export function getGamesForPlayer(games, userName) {
+    if (!userName) {
+        return [];
+    }
+
+    return games.filter(game => game.headers.some(header =>
+        (header.name === 'White' || header.name === 'Black') && header.value === userName
+    ));
+}
+
 function getIsUserWhite(game, userName) {
     const whitePlayerHeader = game.headers.find(header => header.name === 'White');
-    return whitePlayerHeader.value === userName;
+    return whitePlayerHeader?.value === userName;
 }
 
 function getGameResult(game, userName) {

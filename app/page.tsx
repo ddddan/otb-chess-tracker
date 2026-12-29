@@ -5,7 +5,7 @@ import React, { useMemo, useState } from 'react';
 import Image from "next/image";
 import InputFileSelect from "@/app/ui/InputFileSelect";
 import GameTable from "@/app/ui/GameTable";
-import { importPGN, getWinLossByQuarter, getWinLossByColour, getWinLossByColourECO, getWinLossByQuarterRD } from "@/app/lib/dataProcessing";
+import { importPGN, getGamesForPlayer, getWinLossByQuarter, getWinLossByColour, getWinLossByColourECO, getWinLossByQuarterRD } from "@/app/lib/dataProcessing";
 import WinLossByQuarterChart from './ui/WinLossByQuarterChart';
 import WinLossByColourChart from './ui/WinLossByColourChart';
 import WinLossByColourECOChart from './ui/WinLossByColourECOChart';
@@ -50,21 +50,26 @@ export default function Home() {
     });
     return Array.from(names).sort((a, b) => a.localeCompare(b));
   }, [gameList]);
-  const winLossByQuarter = useMemo<ResultsByGroup>(
-    () => getWinLossByQuarter(gameList, playerName),
+  const playerGames = useMemo(
+    () => getGamesForPlayer(gameList, playerName),
     [gameList, playerName]
+  );
+  const visibleGames = playerName ? playerGames : gameList;
+  const winLossByQuarter = useMemo<ResultsByGroup>(
+    () => getWinLossByQuarter(playerGames, playerName),
+    [playerGames, playerName]
   );
   const winLossByColour = useMemo<ResultsByGroup>(
-    () => getWinLossByColour(gameList, playerName),
-    [gameList, playerName]
+    () => getWinLossByColour(playerGames, playerName),
+    [playerGames, playerName]
   );
   const winLossByColourECO = useMemo<ResultsByColourECO>(
-    () => getWinLossByColourECO(gameList, playerName),
-    [gameList, playerName]
+    () => getWinLossByColourECO(playerGames, playerName),
+    [playerGames, playerName]
   );
   const winLossByQuarterRD = useMemo(
-    () => getWinLossByQuarterRD(gameList, playerName),
-    [gameList, playerName]
+    () => getWinLossByQuarterRD(playerGames, playerName),
+    [playerGames, playerName]
   );
 
   const handleSelectFile = async (file: File) => {
@@ -109,7 +114,7 @@ export default function Home() {
           <p className="text-sm text-gray-600">No player names were found in the PGN headers.</p>
         )}
       </div>
-      <GameTable gameList={gameList} />
+      <GameTable gameList={visibleGames} />
       </>
     )}
     {hasLoadedFile && playerName &&

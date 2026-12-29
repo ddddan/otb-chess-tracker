@@ -5,7 +5,7 @@ A browser-based dashboard for reviewing over-the-board chess games from a PGN fi
 ## Features
 
 - Select a `.pgn` file from your device. The file is read and analyzed in the browser.
-- View the imported games in a collapsible table, including player names, ratings, date, result, and ECO code.
+- View the imported games in a collapsible table, including player names, ratings, date, result, and ECO code. After choosing a player, the table is filtered to games involving that player.
 - Explore win, draw, and loss counts by quarter and by the side you played.
 - Compare results by ECO opening separately for games played as White and Black. Hover over an ECO code to see its opening name.
 - See the charts in a responsive layout: two columns on desktop and one column on smaller screens.
