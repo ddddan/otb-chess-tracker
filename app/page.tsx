@@ -56,7 +56,7 @@ export default function Home() {
       <WinLossByColourChart winLossByColour={winLossByColour} />
       <WinLossByColourECOChart winLossByColourECO={winLossByColourECO} colour="White" />
       <WinLossByColourECOChart winLossByColourECO={winLossByColourECO} colour="Black" />
-      <WinLossByQuarterRDChart winLossByQuarterRD={winLossByQuarterRD} />
+      { /* <WinLossByQuarterRDChart winLossByQuarterRD={winLossByQuarterRD} /> */ }
       </>
     }
     </main>
