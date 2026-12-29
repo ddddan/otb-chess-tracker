@@ -62,6 +62,7 @@ export default function WinLossByColourECOChart({winLossByColourECO, colour}: { 
             }
         },
         responsive: true,
+        maintainAspectRatio: false,
         scales: {
             x: {
                 stacked: true,                
@@ -98,7 +99,7 @@ export default function WinLossByColourECOChart({winLossByColourECO, colour}: { 
     }
 
     return (
-        <div style={{width: 800, height: 400, backgroundColor: 'white', padding: '1em', marginTop: '1em', border: '1px solid lightgray'}}>
+        <div className="relative h-[400px] w-full min-w-0 border border-gray-300 bg-white p-4">
         { /* <div className="container lg p-6 mx-auto bg-white rounded-xl shadow-lg flex items-center space-x-4"> */ }
             <Bar 
                 data={data}

@@ -52,11 +52,13 @@ export default function Home() {
     { showResults && 
       <>
       <GameTable gameList={gameList} />
-      <WinLossByQuarterChart winLossByQuarter={winLossByQuarter} />
-      <WinLossByColourChart winLossByColour={winLossByColour} />
-      <WinLossByColourECOChart winLossByColourECO={winLossByColourECO} colour="White" />
-      <WinLossByColourECOChart winLossByColourECO={winLossByColourECO} colour="Black" />
-      { /* <WinLossByQuarterRDChart winLossByQuarterRD={winLossByQuarterRD} /> */ }
+      <div className="mt-4 grid w-full grid-cols-1 gap-4 lg:grid-cols-2">
+        <WinLossByQuarterChart winLossByQuarter={winLossByQuarter} />
+        <WinLossByColourChart winLossByColour={winLossByColour} />
+        <WinLossByColourECOChart winLossByColourECO={winLossByColourECO} colour="White" />
+        <WinLossByColourECOChart winLossByColourECO={winLossByColourECO} colour="Black" />
+        { /* <WinLossByQuarterRDChart winLossByQuarterRD={winLossByQuarterRD} /> */ }
+      </div>
       </>
     }
     </main>
