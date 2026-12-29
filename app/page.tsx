@@ -47,7 +47,9 @@ export default function Home() {
 
   return (
     <main className="flex min-h-screen flex-col items-center p-24">      
-      
+    <h1 className="mb-6 rounded-xl bg-white p-6 text-center text-4xl font-bold tracking-tight shadow-lg">
+      OTB Chess Tracker
+    </h1>
     <InputFileSelect onSelectFile={handleSelectFile} />            
     { showResults && 
       <>
