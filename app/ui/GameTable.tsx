@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { Tooltip } from 'react-tooltip';
-import { getOpeningFromECO, headerMap, tabulateGames } from '../lib/dataProcessing';
+import { headerMap, tabulateGames } from '../lib/dataProcessing';
 import React from 'react';
 
 

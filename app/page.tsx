@@ -2,14 +2,12 @@
 
 import React, { useMemo, useState } from 'react';
  
-import Image from "next/image";
 import InputFileSelect from "@/app/ui/InputFileSelect";
 import GameTable from "@/app/ui/GameTable";
-import { importPGN, filterGamesByDateRange, getGamesForPlayer, getValidGameDates, getWinLossByQuarter, getWinLossByColour, getWinLossByColourECO, getWinLossByQuarterRD } from "@/app/lib/dataProcessing";
+import { importPGN, filterGamesByDateRange, getGamesForPlayer, getValidGameDates, getWinLossByQuarter, getWinLossByColour, getWinLossByColourECO } from "@/app/lib/dataProcessing";
 import WinLossByQuarterChart from './ui/WinLossByQuarterChart';
 import WinLossByColourChart from './ui/WinLossByColourChart';
 import WinLossByColourECOChart from './ui/WinLossByColourECOChart';
-import WinLossByQuarterRDChart from './ui/WinLossByQuarterRDChart';
 
 interface PgnHeader {
   name: string;
@@ -86,10 +84,6 @@ export default function Home() {
     () => getWinLossByColourECO(dateFilteredGames, playerName),
     [dateFilteredGames, playerName]
   );
-  const winLossByQuarterRD = useMemo(
-    () => getWinLossByQuarterRD(dateFilteredGames, playerName),
-    [dateFilteredGames, playerName]
-  );
 
   const handleSelectFile = async (file: File) => {
     setHasLoadedFile(false);
@@ -104,8 +98,6 @@ export default function Home() {
     setEndDate(dates[dates.length - 1] ?? '');
     setHasLoadedFile(true);
   }
-
-
 
   return (
     <main className="flex min-h-screen flex-col items-center p-24">      

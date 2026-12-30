@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, ChangeEvent } from 'react';
-import { parse }  from 'pgn-parser';
 
 interface InputFileSelectProps {
     onSelectFile: (file: File) => void;

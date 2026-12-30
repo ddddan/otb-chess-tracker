@@ -126,25 +126,6 @@ export function filterGamesByDateRange(games, startDate, endDate) {
     });
 }
 
-function getMinMaxDates(games) {
-    let result = {
-        minDate: new Date(),
-        maxDate: new Date(0)
-    };
-
-    games.forEach(game => {
-        const dateField = game.headers.find(header => header.name === 'Date');
-        const date = new Date(dateField.value);
-        if (date < result.minDate) {
-            result.minDate = date;
-        }
-        if ( date > result.maxDate) {
-            result.maxDate = date;
-        }
-    });
-    return result;
-}
-
 export function getGamesForPlayer(games, userName) {
     if (!userName) {
         return [];

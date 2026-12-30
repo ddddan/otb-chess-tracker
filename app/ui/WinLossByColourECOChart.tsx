@@ -52,7 +52,7 @@ export default function WinLossByColourECOChart({winLossByColourECO, colour}: { 
             tooltip: {
                 callbacks: {
                     title: function(context: TooltipItem<'bar'>[]) {                        
-                        let title = context[0].label || '';
+                        const title = context[0].label || '';
 
                         const opening = getOpeningFromECO(title);
 
